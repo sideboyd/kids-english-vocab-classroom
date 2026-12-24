@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语单词课堂</title>
+<style>body{font-family:system-ui,sans-serif;background:#eaf6ff;margin:0;padding:16px;color:#234}
+h1{text-align:center} .bar{text-align:center;margin:12px} button{border:0;border-radius:999px;padding:10px 18px;margin:4px;background:#fff;box-shadow:0 2px 6px #0002;cursor:pointer;font-size:16px}
+button.on{background:#ffcf5c} .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:900px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0001;cursor:pointer} .card b{font-size:18px}
+#view{max-width:760px;margin:16px auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 10px #0002}
+.word{border-bottom:1px solid #eee;padding:12px 0} .w{font-size:24px;font-weight:700} .ph{color:#888}
+input{font-size:18px;padding:10px;border-radius:12px;border:2px solid #bde;width:70%} .ok{color:#2a2}.bad{color:#c33}</style></head>
+<body><h1>🌈 英语单词课堂</h1>
+<div class="bar">学习者：<button id="c0" class="on" onclick="setChild(0)">孩子一</button><button id="c1" onclick="setChild(1)">孩子二</button>
+<button onclick="showUnits()">单元列表</button><button onclick="quiz()">拼写练习（抽20词）</button></div>
+<div id="main"></div>
+<script>
+const DATA={
+  "units": [
+    {
+      "desc": "家人称谓与家庭生活常用词。",
+      "id": "u1",
+      "name": "Unit 1 家庭 Family",
+      "words": [
+        {
+          "example": "My family is very close.",
+          "exampleCn": "我的家人非常亲密。",
+          "id": "w1",
+          "meaning": "家庭；家人",
+          "note": "集合名词。talk about family / a large family。",
+          "phonetic": "/ˈfæməli/",
+          "pos": "n.",
+          "word": "family"
+        },
+        {
+          "example": "My father is a doctor.",
+          "exampleCn": "我爸爸是医生。",
+          "id": "w2",
+          "meaning": "父亲；爸爸",
+          "note": "口语常用 dad。",
+          "phonetic": "/ˈfɑːðə(r)/",
+          "pos": "n.",
+          "word": "father"
+        },
+        {
+          "example": "Her mother cooks dinner every evening.",
+          "exampleCn": "她妈妈每天晚上做晚饭。",
+          "id": "w3",
+          "meaning": "母亲；妈妈",
+          "note": "口语常用 mum / mom。",
+          "phonetic": "/ˈmʌðə(r)/",
+          "pos": "n.",
+          "word": "mother"
+        },
+        {
+          "example": "Both of my parents work.",
+          "exampleCn": "我的父母都工作。",
+          "id": "w4",
+          "meaning": "父或母；家长",
+          "note": "复数 parents 指父母双方。",
+          "phonetic": "/ˈpeərənt/",
+          "pos": "n.",
+          "word": "parent"
+        },
+        {
+          "example": "I have one younger brother.",
+          "exampleCn": "我有一个弟弟。",
+          "id": "w5",
+          "meaning": "兄；弟",
+          "note": "older / younger brother。",
+          "phonetic": "/ˈbrʌðə(r)/",
+          "pos": "n.",
+          "word": "brother"
+        },
+        {
+          "example": "My sister likes music.",
+          "exampleCn": "我姐姐／妹妹喜欢音乐。",
+          "id": "w6",
+          "meaning": "姐；妹",
+          "note": "可加 elder / little。",
+          "phonetic": "/ˈsɪstə(r)/",
+          "pos": "n.",
+          "word": "sister"
+        },
+        {
+          "example": "I visit my grandparents on Sunday.",
+          "exampleCn": "我星期天去看祖父母。",
+          "id": "w7",
+          "meaning": "祖父或祖母；外祖父母",
+          "note": "grandfather / grandmother。",
+          "phonetic": "/ˈɡrænpeərənt/",
+          "pos": "n.",
+          "word": "grandparent"
+        },
+        {
+          "example": "My cousin lives in London.",
+          "exampleCn": "我的堂／表亲住在伦敦。",
+          "id": "w8",
+          "meaning": "堂／表兄弟姐妹",
+          "note": "男女通用。",
+          "phonetic": "/ˈkʌzn/",
+          "pos": "n.",
+          "word": "cousin"
+        }
+      ]
+    },
+    {
+      "desc": "校园场所、学习用品与课堂用语。",
+      "id": "u2",
+      "name": "Unit 2 学校 School",
+      "words": [
+        {
+          "example": "We go to school at eight.",
+          "exampleCn": "我们八点上学。",
+          "id": "w9",
+          "meaning": "学校",
+          "note": "at school 在校；after school 放学后。",
+          "phonetic": "/skuːl/",
+          "pos": "n.",
+          "word": "school"
+        },
+        {
+          "example": "Our classroom is bright and clean.",
+          "exampleCn": "我们的教室明亮整洁。",
+          "id": "w10",
+          "meaning": "教室",
+          "note": "class + room 合成词。",
+          "phonetic": "/ˈklɑːsruːm/",
+          "pos": "n.",
+          "word": "classroom"
+        },
+        {
+          "example": "Our English teacher is kind.",
+          "exampleCn": "我们的英语老师很和善。",
+          "id": "w11",
+          "meaning": "教师",
+          "note": "teach 是动词。",
+          "phonetic": "/ˈtiːtʃə(r)/",
+          "pos": "n.",
+          "word": "teacher"
+        },
+        {
+          "example": "She is a hard-working student.",
+          "exampleCn": "她是一名勤奋的学生。",
+          "id": "w12",
+          "meaning": "学生",
+          "note": "pupil 多指小学生。",
+          "phonetic": "/ˈstjuːdnt/",
+          "pos": "n.",
+          "word": "student"
+        },
+        {
+          "example": "I finish my homework before dinner.",
+          "exampleCn": "我晚饭前完成作业。",
+          "id": "w13",
+          "meaning": "家庭作业",
+          "note": "不可数。do homework。",
+          "phonetic": "/ˈhəʊmwɜːk/",
+          "pos": "n.",
+          "word": "homework"
+        },
+        {
+          "example": "English is my favourite subject.",
+          "exampleCn": "英语是我最喜欢的科目。",
+          "id": "w14",
+          "meaning": "科目；主题",
+          "note": "favourite subject。",
+          "phonetic": "/ˈsʌbdʒɪkt/",
+          "pos": "n.",
+          "word": "subject"
+        },
+        {
+          "example": "There are many books in the library.",
+          "exampleCn": "图书馆里有很多书。",
+          "id": "w15",
+          "meaning": "图书馆",
+          "note": "借书用 borrow。",
+          "phonetic": "/ˈlaɪbrəri/",
+          "pos": "n.",
+          "word": "library"
+        },
+        {
+          "example": "I sit next to my classmate.",
+          "exampleCn": "我坐在同班同学旁边。",
+          "id": "w16",
+          "meaning": "同班同学",
+          "note": "deskmate 同桌。",
+          "phonetic": "/ˈklɑːsmeɪt/",
+          "pos": "n.",
+          "word": "classmate"
+        }
+      ]
+    },
+    {
+      "desc": "作息、用餐与常见生活动词。",
+      "id": "u3",
+      "name": "Unit 3 日常活动 Daily Life",
+      "words": [
+        {
+          "example": "I have breakfast at seven.",
+          "exampleCn": "我七点吃早餐。",
+          "id": "w17",
+          "meaning": "早餐",
+          "note": "have breakfast，通常不加 the。",
+          "phonetic": "/ˈbrekfəst/",
+          "pos": "n.",
+          "word": "breakfast"
+        },
+        {
+          "example": "We eat lunch at school.",
+          "exampleCn": "我们在学校吃午餐。",
+          "id": "w18",
+          "meaning": "午餐",
+          "note": "packed lunch 饭盒。",
+          "phonetic": "/lʌntʃ/",
+          "pos": "n.",
+          "word": "lunch"
+        },
+        {
+          "example": "Dinner is ready.",
+          "exampleCn": "晚餐准备好了。",
+          "id": "w19",
+          "meaning": "晚餐；正餐",
+          "note": "比 supper 更常用。",
+          "phonetic": "/ˈdɪnə(r)/",
+          "pos": "n.",
+          "word": "dinner"
+        },
+        {
+          "example": "We take exercise after class.",
+          "exampleCn": "我们下课后锻炼。",
+          "id": "w20",
+          "meaning": "锻炼；练习",
+          "note": "do exercises 做习题。",
+          "phonetic": "/ˈeksəsaɪz/",
+          "pos": "n./v.",
+          "word": "exercise"
+        },
+        {
+          "example": "Reading is my hobby.",
+          "exampleCn": "阅读是我的爱好。",
+          "id": "w21",
+          "meaning": "爱好",
+          "note": "复数 hobbies。",
+          "phonetic": "/ˈhɒbi/",
+          "pos": "n.",
+          "word": "hobby"
+        },
+        {
+          "example": "I visit my grandparents at the weekend.",
+          "exampleCn": "我周末去看祖父母。",
+          "id": "w22",
+          "meaning": "周末",
+          "note": "at / on the weekend。",
+          "phonetic": "/ˌwiːkˈend/",
+          "pos": "n.",
+          "word": "weekend"
+        },
+        {
+          "example": "She always gets up early.",
+          "exampleCn": "她总是早起。",
+          "id": "w23",
+          "meaning": "总是",
+          "note": "频度副词，放在实义动词前。",
+          "phonetic": "/ˈɔːlweɪz/",
+          "pos": "adv.",
+          "word": "always"
+        },
+        {
+          "example": "I sometimes walk to school.",
+          "exampleCn": "我有时走路去学校。",
+          "id": "w24",
+          "meaning": "有时",
+          "note": "与 always / usually / never 对比。",
+          "phonetic": "/ˈsʌmtaɪmz/",
+          "pos": "adv.",
+          "word": "sometimes"
+        }
+      ]
+    },
+    {
+      "desc": "天气形容词与四季名称。",
+      "id": "u4",
+      "name": "Unit 4 天气与季节 Weather",
+      "words": [
+        {
+          "example": "The weather is fine today.",
+          "exampleCn": "今天天气很好。",
+          "id": "w25",
+          "meaning": "天气",
+          "note": "不可数。What's the weather like?",
+          "phonetic": "/ˈweðə(r)/",
+          "pos": "n.",
+          "word": "weather"
+        },
+        {
+          "example": "It is sunny and warm.",
+          "exampleCn": "天气晴朗而温暖。",
+          "id": "w26",
+          "meaning": "晴朗的",
+          "note": "名词 sun。",
+          "phonetic": "/ˈsʌni/",
+          "pos": "adj.",
+          "word": "sunny"
+        },
+        {
+          "example": "Take an umbrella on rainy days.",
+          "exampleCn": "下雨天要带伞。",
+          "id": "w27",
+          "meaning": "下雨的",
+          "note": "动词 rain。",
+          "phonetic": "/ˈreɪni/",
+          "pos": "adj.",
+          "word": "rainy"
+        },
+        {
+          "example": "It looks cloudy this morning.",
+          "exampleCn": "今早看起来多云。",
+          "id": "w28",
+          "meaning": "多云的",
+          "note": "cloud 云。",
+          "phonetic": "/ˈklaʊdi/",
+          "pos": "adj.",
+          "word": "cloudy"
+        },
+        {
+          "example": "Flowers bloom in spring.",
+          "exampleCn": "花在春天盛开。",
+          "id": "w29",
+          "meaning": "春天",
+          "note": "in spring，季节前常不加 the。",
+          "phonetic": "/sprɪŋ/",
+          "pos": "n.",
+          "word": "spring"
+        },
+        {
+          "example": "We go swimming in summer.",
+          "exampleCn": "我们夏天去游泳。",
+          "id": "w30",
+          "meaning": "夏天",
+          "note": "summer holiday。",
+          "phonetic": "/ˈsʌmə(r)/",
+          "pos": "n.",
+          "word": "summer"
+        },
+        {
+          "example": "Leaves turn yellow in autumn.",
+          "exampleCn": "叶子在秋天变黃。",
+          "id": "w31",
+          "meaning": "秋天",
+          "note": "美式常用 fall。",
+          "phonetic": "/ˈɔːtəm/",
+          "pos": "n.",
+          "word": "autumn"
+        },
+        {
+          "example": "It often snows in winter.",
+          "exampleCn": "冬天常常下雪。",
+          "id": "w32",
+          "meaning": "冬天",
+          "note": "winter vacation。",
+          "phonetic": "/ˈwɪntə(r)/",
+          "pos": "n.",
+          "word": "winter"
+        }
+      ]
+    },
+    {
+      "desc": "来自 9 月 14 日星期一作业：二十至一百，以及一周七天。",
+      "id": "u5",
+      "name": "Unit 5 数字与星期 P4",
+      "words": [
+        {
+          "example": "There are twenty students in the class.",
+          "exampleCn": "班上有二十名学生。",
+          "id": "w33",
+          "meaning": "二十",
+          "note": "整十数字。注意 -ty 结尾。",
+          "phonetic": "/ˈtwenti/",
+          "pos": "num.",
+          "word": "twenty"
+        },
+        {
+          "example": "My uncle is thirty years old.",
+          "exampleCn": "我叔叔三十岁。",
+          "id": "w34",
+          "meaning": "三十",
+          "note": "易错：不是 thirety。thir- + -ty。",
+          "phonetic": "/ˈθɜːti/",
+          "pos": "num.",
+          "word": "thirty"
+        },
+        {
+          "example": "There are forty desks in the room.",
+          "exampleCn": "房间里有四十张桌子。",
+          "id": "w35",
+          "meaning": "四十",
+          "note": "注意：four 有 u，forty 没有 u。",
+          "phonetic": "/ˈfɔːti/",
+          "pos": "num.",
+          "word": "forty"
+        },
+        {
+          "example": "This book is fifty yuan.",
+          "exampleCn": "这本书五十元。",
+          "id": "w36",
+          "meaning": "五十",
+          "note": "易错：不是 fivty。five → fifty，v 变 f。",
+          "phonetic": "/ˈfɪfti/",
+          "pos": "num.",
+          "word": "fifty"
+        },
+        {
+          "example": "My grandma is sixty.",
+          "exampleCn": "我奶奶六十岁。",
+          "id": "w37",
+          "meaning": "六十",
+          "note": "six + -ty。",
+          "phonetic": "/ˈsɪksti/",
+          "pos": "num.",
+          "word": "sixty"
+        },
+        {
+          "example": "There are seventy pages in the book.",
+          "exampleCn": "这本书有七十页。",
+          "id": "w38",
+          "meaning": "七十",
+          "note": "seven + -ty。",
+          "phonetic": "/ˈsevnti/",
+          "pos": "num.",
+          "word": "seventy"
+        },
+        {
+          "example": "My grandpa is eighty years old.",
+          "exampleCn": "我爷爷八十岁。",
+          "id": "w39",
+          "meaning": "八十",
+          "note": "eight + -ty，gh 仍保留。",
+          "phonetic": "/ˈeɪti/",
+          "pos": "num.",
+          "word": "eighty"
+        },
+        {
+          "example": "The building has ninety steps.",
+          "exampleCn": "这栋楼有九十级台阶。",
+          "id": "w40",
+          "meaning": "九十",
+          "note": "nine + -ty，中间有 e。",
+          "phonetic": "/ˈnaɪnti/",
+          "pos": "num.",
+          "word": "ninety"
+        },
+        {
+          "example": "One hundred people are in the hall.",
+          "exampleCn": "大厅里有一百人。",
+          "id": "w41",
+          "meaning": "一百",
+          "note": "也可写 100。a hundred / one hundred。",
+          "phonetic": "/wʌn ˈhʌndrəd/",
+          "pos": "num.",
+          "word": "one hundred"
+        },
+        {
+          "example": "We stay at home on Sunday.",
+          "exampleCn": "我们星期天待在家。",
+          "id": "w42",
+          "meaning": "星期日",
+          "note": "一周的第一天（英式常把 Sunday 当周末）。首字母大写。",
+          "phonetic": "/ˈsʌndeɪ/",
+          "pos": "n.",
+          "word": "Sunday"
+        },
+        {
+          "example": "We go back to school on Monday.",
+          "exampleCn": "我们星期一回学校。",
+          "id": "w43",
+          "meaning": "星期一",
+          "note": "作业日期：Monday。on Monday。",
+          "phonetic": "/ˈmʌndeɪ/",
+          "pos": "n.",
+          "word": "Monday"
+        },
+        {
+          "example": "We have PE on Tuesday.",
+          "exampleCn": "我们星期二有体育课。",
+          "id": "w44",
+          "meaning": "星期二",
+          "note": "易错：不是 Toesday。Tue- + -sday。",
+          "phonetic": "/ˈtjuːzdeɪ/",
+          "pos": "n.",
+          "word": "Tuesday"
+        },
+        {
+          "example": "She goes to the library on Wednesday.",
+          "exampleCn": "她星期三去图书馆。",
+          "id": "w45",
+          "meaning": "星期三",
+          "note": "易错：不是 Wedesday。中间有 nes：Wed-nes-day。",
+          "phonetic": "/ˈwenzdeɪ/",
+          "pos": "n.",
+          "word": "Wednesday"
+        },
+        {
+          "example": "There is a test on Thursday.",
+          "exampleCn": "星期四有测验。",
+          "id": "w46",
+          "meaning": "星期四",
+          "note": "易错：不是 Thersday。Thurs- + day。",
+          "phonetic": "/ˈθɜːzdeɪ/",
+          "pos": "n.",
+          "word": "Thursday"
+        },
+        {
+          "example": "Friday is my favourite day.",
+          "exampleCn": "星期五是我最喜欢的一天。",
+          "id": "w47",
+          "meaning": "星期五",
+          "note": "Fri- + day。",
+          "phonetic": "/ˈfraɪdeɪ/",
+          "pos": "n.",
+          "word": "Friday"
+        },
+        {
+          "example": "I play football on Saturday.",
+          "exampleCn": "我星期六踢足球。",
+          "id": "w48",
+          "meaning": "星期六",
+          "note": "易错：不是 Saterday。Satur- + day，中间是 ur。",
+          "phonetic": "/ˈsætədeɪ/",
+          "pos": "n.",
+          "word": "Saturday"
+        }
+      ]
+    },
+    {
+      "desc": "常用形容词与校园场所。",
+      "id": "u6",
+      "name": "Unit 6 校园与形容词",
+      "words": [
+        {
+          "example": "Our teacher is very helpful.",
+          "exampleCn": "我们的老师非常乐于助人。",
+          "id": "w49",
+          "meaning": "有帮助的；乐于助人的",
+          "note": "help + -ful。a helpful classmate。",
+          "phonetic": "/ˈhelpfl/",
+          "pos": "adj.",
+          "word": "helpful"
+        },
+        {
+          "example": "What a lovely day!",
+          "exampleCn": "多么美好的一天！",
+          "id": "w50",
+          "meaning": "可爱的；美好的",
+          "note": "love + -ly。lovely weather / a lovely girl。",
+          "phonetic": "/ˈlʌvli/",
+          "pos": "adj.",
+          "word": "lovely"
+        },
+        {
+          "example": "This book is interesting.",
+          "exampleCn": "这本书很有趣。",
+          "id": "w51",
+          "meaning": "有趣的",
+          "note": "修饰事物用 interesting；人感到有趣用 interested。",
+          "phonetic": "/ˈɪntrəstɪŋ/",
+          "pos": "adj.",
+          "word": "interesting"
+        },
+        {
+          "example": "The two classrooms are different.",
+          "exampleCn": "这两间教室不一样。",
+          "id": "w52",
+          "meaning": "不同的",
+          "note": "be different from… 与……不同。",
+          "phonetic": "/ˈdɪfrənt/",
+          "pos": "adj.",
+          "word": "different"
+        },
+        {
+          "example": "I read in the library after school.",
+          "exampleCn": "我放学后在图书馆看书。",
+          "id": "w53",
+          "meaning": "图书馆",
+          "note": "借书 borrow a book from the library。",
+          "phonetic": "/ˈlaɪbrəri/",
+          "pos": "n.",
+          "word": "library"
+        },
+        {
+          "example": "We have a meeting in the hall.",
+          "exampleCn": "我们在礼堂开会。",
+          "id": "w54",
+          "meaning": "大厅；礼堂",
+          "note": "school hall 学校礼堂。",
+          "phonetic": "/hɔːl/",
+          "pos": "n.",
+          "word": "hall"
+        },
+        {
+          "example": "Please keep the classroom clean.",
+          "exampleCn": "请保持教室清洁。",
+          "id": "w55",
+          "meaning": "教室",
+          "note": "class + room。in the classroom。",
+          "phonetic": "/ˈklɑːsruːm/",
+          "pos": "n.",
+          "word": "classroom"
+        },
+        {
+          "example": "The boys play football on the sports field.",
+          "exampleCn": "男孩子们在运动场踢足球。",
+          "id": "w56",
+          "meaning": "运动场",
+          "note": "也作 playground / playing field。",
+          "phonetic": "/ˈspɔːts fiːld/",
+          "pos": "n.",
+          "word": "sports field"
+        },
+        {
+          "example": "The school building is very tall.",
+          "exampleCn": "教学楼很高。",
+          "id": "w57",
+          "meaning": "教学楼；校舍",
+          "note": "building 建筑物。",
+          "phonetic": "/skuːl ˈbɪldɪŋ/",
+          "pos": "n.",
+          "word": "school building"
+        },
+        {
+          "example": "We have IT in the computer room.",
+          "exampleCn": "我们在电脑室上资讯科技课。",
+          "id": "w58",
+          "meaning": "电脑室",
+          "note": "IT room / computer lab 也常见。",
+          "phonetic": "/kəmˈpjuːtə ruːm/",
+          "pos": "n.",
+          "word": "computer room"
+        },
+        {
+          "example": "They draw pictures in the art room.",
+          "exampleCn": "他们在美術室画画。",
+          "id": "w59",
+          "meaning": "美術室",
+          "note": "art 美術；music room 音乐室。",
+          "phonetic": "/ɑːt ruːm/",
+          "pos": "n.",
+          "word": "art room"
+        }
+      ]
+    },
+    {
+      "desc": "常见动物名称与家庭相关词。",
+      "id": "u7",
+      "name": "Unit 7 动物 Animals",
+      "words": [
+        {
+          "example": "The monkey is in the tree.",
+          "exampleCn": "猴子在树上。",
+          "id": "w60",
+          "meaning": "猴子",
+          "note": "复数 monkeys。",
+          "phonetic": "/ˈmʌŋki/",
+          "pos": "n.",
+          "word": "monkey"
+        },
+        {
+          "example": "The panda likes eating bamboo.",
+          "exampleCn": "熊猫喜欢吃竹子。",
+          "id": "w61",
+          "meaning": "熊猫",
+          "note": "giant panda 大熊猫。",
+          "phonetic": "/ˈpændə/",
+          "pos": "n.",
+          "word": "panda"
+        },
+        {
+          "example": "A polar bear lives on the ice.",
+          "exampleCn": "北极熊住在冰上。",
+          "id": "w62",
+          "meaning": "北极熊",
+          "note": "polar 北极的；bear 熊。两个单词分开写。",
+          "phonetic": "/ˈpəʊlə beə(r)/",
+          "pos": "n.",
+          "word": "polar bear"
+        },
+        {
+          "example": "The elephant has a long trunk.",
+          "exampleCn": "大象有长长的鼻子。",
+          "id": "w63",
+          "meaning": "大象",
+          "note": "trunk 象鼻。复数 elephants。",
+          "phonetic": "/ˈelɪfənt/",
+          "pos": "n.",
+          "word": "elephant"
+        },
+        {
+          "example": "The baby elephant walks with its mother.",
+          "exampleCn": "小象跟著妈妈走。",
+          "id": "w64",
+          "meaning": "小象",
+          "note": "baby 可放在动物名称前，表示幼崽。",
+          "phonetic": "/ˈbeɪbi ˈelɪfənt/",
+          "pos": "n.",
+          "word": "baby elephant"
+        },
+        {
+          "example": "The elephant family is walking together.",
+          "exampleCn": "大象一家正一起走。",
+          "id": "w65",
+          "meaning": "家庭；家人",
+          "note": "a family of elephants 一群象／大象一家。",
+          "phonetic": "/ˈfæməli/",
+          "pos": "n.",
+          "word": "family"
+        }
+      ]
+    },
+    {
+      "desc": "派对相关词汇与常见食物。",
+      "id": "u8",
+      "name": "Unit 8 派对与食物 Party & Food",
+      "words": [
+        {
+          "example": "I like eating noodles.",
+          "exampleCn": "我喜欢吃面。",
+          "id": "w66",
+          "meaning": "面条；面食",
+          "note": "通常用复数。Chinese noodles 中式面。",
+          "phonetic": "/ˈnuːdlz/",
+          "pos": "n.",
+          "word": "noodles"
+        },
+        {
+          "example": "There are two eggs in the fridge.",
+          "exampleCn": "冰箱里有两个鸡蛋。",
+          "id": "w67",
+          "meaning": "鸡蛋；蛋",
+          "note": "复数 eggs。fried egg 煎蛋。",
+          "phonetic": "/eɡ/",
+          "pos": "n.",
+          "word": "egg"
+        },
+        {
+          "example": "I wrote a letter to my friend.",
+          "exampleCn": "我写了一封信给朋友。",
+          "id": "w68",
+          "meaning": "信；字母",
+          "note": "write a letter 写信；capital letter 大写字母。",
+          "phonetic": "/ˈletə(r)/",
+          "pos": "n.",
+          "word": "letter"
+        },
+        {
+          "example": "Let's share a cake at the party.",
+          "exampleCn": "我们在派对上分享一个蛋糕吧。",
+          "id": "w69",
+          "meaning": "分享一个蛋糕",
+          "note": "share 分享；常与 with 连用：share a cake with friends。",
+          "phonetic": "/ʃeə(r) ə keɪk/",
+          "pos": "phr.",
+          "word": "share a cake"
+        },
+        {
+          "example": "I got an invitation to her birthday party.",
+          "exampleCn": "我收到了她生日派对的邀请。",
+          "id": "w70",
+          "meaning": "邀请；邀请函",
+          "note": "动词 invite。an invitation to… 邀请参加……",
+          "phonetic": "/ˌɪnvɪˈteɪʃn/",
+          "pos": "n.",
+          "word": "invitation"
+        },
+        {
+          "example": "There are many activities at the school party.",
+          "exampleCn": "学校派对有很多活动。",
+          "id": "w71",
+          "meaning": "活动",
+          "note": "复数 activities。outdoor activity 户外活动。",
+          "phonetic": "/ækˈtɪvəti/",
+          "pos": "n.",
+          "word": "activity"
+        },
+        {
+          "example": "We are going to have a party on Saturday.",
+          "exampleCn": "我们星期六要开派对。",
+          "id": "w72",
+          "meaning": "派对；聚会",
+          "note": "birthday party 生日派对；have / hold a party。",
+          "phonetic": "/ˈpɑːti/",
+          "pos": "n.",
+          "word": "party"
+        }
+      ]
+    },
+    {
+      "desc": "来自作业页标记错误的单词，按正确拼写收录。",
+      "id": "u9",
+      "name": "Unit 9 作业易错词",
+      "words": [
+        {
+          "example": "We play football on the sports field.",
+          "exampleCn": "我们在运动场踢足球。",
+          "id": "w73",
+          "meaning": "运动场",
+          "note": "易错写成 sortsfuld。两个单词分开写。",
+          "phonetic": "/ˈspɔːts fiːld/",
+          "pos": "n.",
+          "word": "sports field"
+        },
+        {
+          "example": "Let's begin the lesson.",
+          "exampleCn": "我们开始上课吧。",
+          "id": "w74",
+          "meaning": "开始",
+          "note": "易错写成 bghin。过去式 began，现在分词 beginning。",
+          "phonetic": "/bɪˈɡɪn/",
+          "pos": "v.",
+          "word": "begin"
+        },
+        {
+          "example": "We are doing a project on animals.",
+          "exampleCn": "我们正在做一个关于动物的课题。",
+          "id": "w75",
+          "meaning": "专案；课题",
+          "note": "注意拼写：pro-ject，不是 projct。",
+          "phonetic": "/ˈprɒdʒekt/",
+          "pos": "n.",
+          "word": "project"
+        },
+        {
+          "example": "The school building is very tall.",
+          "exampleCn": "教学楼很高。",
+          "id": "w76",
+          "meaning": "教学楼；校舍",
+          "note": "易错写成 schoolburing。building 建筑物。",
+          "phonetic": "/skuːl ˈbɪldɪŋ/",
+          "pos": "n.",
+          "word": "school building"
+        },
+        {
+          "example": "She is a hard-working student.",
+          "exampleCn": "她是一名勤奋的学生。",
+          "id": "w77",
+          "meaning": "学生",
+          "note": "易错写成 sduent。pupil 多指小学生。",
+          "phonetic": "/ˈstjuːdnt/",
+          "pos": "n.",
+          "word": "student"
+        },
+        {
+          "example": "See you soon!",
+          "exampleCn": "很快再见！",
+          "id": "w78",
+          "meaning": "很快再见",
+          "note": "易错连写成 seeyousoon。三个单词分开写。",
+          "phonetic": "/siː juː suːn/",
+          "pos": "phr.",
+          "word": "see you soon"
+        },
+        {
+          "example": "We greet our teacher every morning.",
+          "exampleCn": "我们每天早上向老师打招呼。",
+          "id": "w79",
+          "meaning": "打招呼；问候",
+          "note": "greeting 问候。",
+          "phonetic": "/ɡriːt/",
+          "pos": "v.",
+          "word": "greet"
+        },
+        {
+          "example": "I often read books after school.",
+          "exampleCn": "我放学后经常看书。",
+          "id": "w80",
+          "meaning": "经常",
+          "note": "易错写成 ofen。频度副词。",
+          "phonetic": "/ˈɒfn/",
+          "pos": "adv.",
+          "word": "often"
+        },
+        {
+          "example": "We have English on Monday.",
+          "exampleCn": "我们星期一有英语课。",
+          "id": "w81",
+          "meaning": "英语；英国的",
+          "note": "易错写成 Eghlish。首字母大写。",
+          "phonetic": "/ˈɪŋɡlɪʃ/",
+          "pos": "n./adj.",
+          "word": "English"
+        },
+        {
+          "example": "Let me try this question.",
+          "exampleCn": "让我试试这道题。",
+          "id": "w82",
+          "meaning": "让我试试",
+          "note": "易错写成 letmetrex。try 尝试。",
+          "phonetic": "/let miː traɪ/",
+          "pos": "phr.",
+          "word": "let me try"
+        },
+        {
+          "example": "Take it easy, you can do it.",
+          "exampleCn": "放轻松，你可以的。",
+          "id": "w83",
+          "meaning": "放轻松；别紧张",
+          "note": "易错写成 tackiseasy。三个单词分开写。",
+          "phonetic": "/teɪk ɪt ˈiːzi/",
+          "pos": "phr.",
+          "word": "take it easy"
+        },
+        {
+          "example": "Keep going! You are almost there.",
+          "exampleCn": "继续努力！你快完成了。",
+          "id": "w84",
+          "meaning": "继续努力；坚持下去",
+          "note": "易错写成 keep.gin。keep + -ing。",
+          "phonetic": "/kiːp ˈɡəʊɪŋ/",
+          "pos": "phr.",
+          "word": "keep going"
+        },
+        {
+          "example": "My hometown is a small town.",
+          "exampleCn": "我的家乡是一个小镇。",
+          "id": "w85",
+          "meaning": "家乡；故乡",
+          "note": "home + town 合成词。",
+          "phonetic": "/ˈhəʊmtaʊn/",
+          "pos": "n.",
+          "word": "hometown"
+        },
+        {
+          "example": "The banana is yellow.",
+          "exampleCn": "香蕉是黃色的。",
+          "id": "w86",
+          "meaning": "黃色（的）",
+          "note": "易错写成 yilow。",
+          "phonetic": "/ˈjeləʊ/",
+          "pos": "adj./n.",
+          "word": "yellow"
+        },
+        {
+          "example": "They run on the track.",
+          "exampleCn": "他们在跑道上跑步。",
+          "id": "w87",
+          "meaning": "跑道；轨道",
+          "note": "易错写成 tmack。track and field 田径。",
+          "phonetic": "/træk/",
+          "pos": "n.",
+          "word": "track"
+        },
+        {
+          "example": "The panda does not live in India.",
+          "exampleCn": "熊猫不住在印度。",
+          "id": "w88",
+          "meaning": "印度",
+          "note": "国家名首字母大写。易错写成 india。",
+          "phonetic": "/ˈɪndiə/",
+          "pos": "n.",
+          "word": "India"
+        },
+        {
+          "example": "Elephants live in Africa.",
+          "exampleCn": "大象住在非洲。",
+          "id": "w89",
+          "meaning": "非洲",
+          "note": "大洲名首字母大写。易错写成 Afrca。",
+          "phonetic": "/ˈæfrɪkə/",
+          "pos": "n.",
+          "word": "Africa"
+        }
+      ]
+    },
+    {
+      "desc": "III. Vocabulary：公园、博物馆、威尼斯等水乡相关词汇。",
+      "id": "u10",
+      "name": "Unit 10 水乡与城市 Water Town",
+      "words": [
+        {
+          "example": "We play in the park.",
+          "exampleCn": "我们在公园玩耍。",
+          "id": "w90",
+          "meaning": "公园",
+          "note": "amusement park 游乐园。",
+          "phonetic": "/pɑːk/",
+          "pos": "n.",
+          "word": "park"
+        },
+        {
+          "example": "We visit the museum on Sunday.",
+          "exampleCn": "我们星期天参观博物馆。",
+          "id": "w91",
+          "meaning": "博物馆",
+          "note": "science museum 科学博物馆。",
+          "phonetic": "/mjuˈziːəm/",
+          "pos": "n.",
+          "word": "museum"
+        },
+        {
+          "example": "I visit my grandparents every weekend.",
+          "exampleCn": "我每个周末去看祖父母。",
+          "id": "w92",
+          "meaning": "参观；拜访",
+          "note": "visit a place / visit sb.",
+          "phonetic": "/ˈvɪzɪt/",
+          "pos": "v.",
+          "word": "visit"
+        },
+        {
+          "example": "There is a beautiful bridge over the river.",
+          "exampleCn": "河上有一座漂亮的桥。",
+          "id": "w93",
+          "meaning": "桥",
+          "note": "cross the bridge 过桥。",
+          "phonetic": "/brɪdʒ/",
+          "pos": "n.",
+          "word": "bridge"
+        },
+        {
+          "example": "Many people visit Venice.",
+          "exampleCn": "很多人参观威尼斯。",
+          "id": "w94",
+          "meaning": "人们（泛指，复数）",
+          "note": "people 本身是复数。",
+          "phonetic": "/ˈpiːpl/",
+          "pos": "n.",
+          "word": "people"
+        },
+        {
+          "example": "Venice is famous for its canals.",
+          "exampleCn": "威尼斯以运河闻名。",
+          "id": "w95",
+          "meaning": "著名的",
+          "note": "be famous for… 因…而出名。",
+          "phonetic": "/ˈfeɪməs/",
+          "pos": "adj.",
+          "word": "famous"
+        },
+        {
+          "example": "Venice is a beautiful city in Italy.",
+          "exampleCn": "威尼斯是意大利一座美丽的城市。",
+          "id": "w96",
+          "meaning": "威尼斯",
+          "note": "城市名首字母大写。",
+          "phonetic": "/ˈvenɪs/",
+          "pos": "n.",
+          "word": "Venice"
+        },
+        {
+          "example": "We go to school by boat.",
+          "exampleCn": "我们乘船去学校。",
+          "id": "w97",
+          "meaning": "乘船",
+          "note": "by + 交通工具，中间不加冠词。",
+          "phonetic": "/baɪ bəʊt/",
+          "pos": "phr.",
+          "word": "by boat"
+        },
+        {
+          "example": "Let's go on a boat trip this weekend.",
+          "exampleCn": "这个周末我们去乘船游览吧。",
+          "id": "w98",
+          "meaning": "乘船游览",
+          "note": "go on a trip 去旅行。",
+          "phonetic": "/ɡəʊ ɒn ə bəʊt trɪp/",
+          "pos": "phr.",
+          "word": "go on a boat trip"
+        },
+        {
+          "example": "This town is famous for its old bridges.",
+          "exampleCn": "这个小镇因古老的桥而出名。",
+          "id": "w99",
+          "meaning": "因…而出名",
+          "note": "be famous for + 名词／动名词。",
+          "phonetic": "/bi ˈfeɪməs fɔː(r)/",
+          "pos": "phr.",
+          "word": "be famous for"
+        },
+        {
+          "example": "I play with my friends after school.",
+          "exampleCn": "我放学后和朋友们玩耍。",
+          "id": "w100",
+          "meaning": "和某人玩耍",
+          "note": "play with + 人／物。",
+          "phonetic": "/pleɪ wɪð/",
+          "pos": "phr.",
+          "word": "play with sb."
+        },
+        {
+          "example": "The bridge is over 400 years old.",
+          "exampleCn": "这座桥有四百多年历史。",
+          "id": "w101",
+          "meaning": "有四百多年历史",
+          "note": "over = more than。years old 岁／年。",
+          "phonetic": "/ˈəʊvə fɔː ˈhʌndrəd jɪəz əʊld/",
+          "pos": "phr.",
+          "word": "over 400 years old"
+        },
+        {
+          "example": "There is a small shop near the bridge.",
+          "exampleCn": "桥附近有一家小商店。",
+          "id": "w102",
+          "meaning": "商店",
+          "note": "go shopping 去购物。",
+          "phonetic": "/ʃɒp/",
+          "pos": "n.",
+          "word": "shop"
+        },
+        {
+          "example": "We watch a film at the cinema.",
+          "exampleCn": "我们在电影院看电影。",
+          "id": "w103",
+          "meaning": "电影院",
+          "note": "go to the cinema 去看电影。",
+          "phonetic": "/ˈsɪnəmə/",
+          "pos": "n.",
+          "word": "cinema"
+        },
+        {
+          "example": "There is a park in our neighbourhood.",
+          "exampleCn": "我们社区里有一个公园。",
+          "id": "w104",
+          "meaning": "社区；邻里",
+          "note": "美式拼写 neighborhood。",
+          "phonetic": "/ˈneɪbəhʊd/",
+          "pos": "n.",
+          "word": "neighbourhood"
+        },
+        {
+          "example": "My mother buys food at the supermarket.",
+          "exampleCn": "我妈妈在超市买食物。",
+          "id": "w105",
+          "meaning": "超市",
+          "note": "super + market。",
+          "phonetic": "/ˈsuːpəmɑːkɪt/",
+          "pos": "n.",
+          "word": "supermarket"
+        },
+        {
+          "example": "We have dinner at a restaurant.",
+          "exampleCn": "我们在餐厅吃晚饭。",
+          "id": "w106",
+          "meaning": "餐厅",
+          "note": "注意拼写：restau-rant。",
+          "phonetic": "/ˈrestrɒnt/",
+          "pos": "n.",
+          "word": "restaurant"
+        },
+        {
+          "example": "The water town is amazing.",
+          "exampleCn": "这个水乡令人惊叹。",
+          "id": "w107",
+          "meaning": "令人惊叹的；了不起的",
+          "note": "amazing 形容事物；amazed 形容人。",
+          "phonetic": "/əˈmeɪzɪŋ/",
+          "pos": "adj.",
+          "word": "amazing"
+        },
+        {
+          "example": "Venice is in Italy.",
+          "exampleCn": "威尼斯在意大利。",
+          "id": "w108",
+          "meaning": "意大利",
+          "note": "国家名首字母大写。Italian 意大利的／人。",
+          "phonetic": "/ˈɪtəli/",
+          "pos": "n.",
+          "word": "Italy"
+        },
+        {
+          "example": "Zhouzhuang is a famous water town.",
+          "exampleCn": "周庄是一个著名的水乡。",
+          "id": "w109",
+          "meaning": "水乡",
+          "note": "water + town。",
+          "phonetic": "/ˈwɔːtə taʊn/",
+          "pos": "n.",
+          "word": "water town"
+        },
+        {
+          "example": "We go around the water town by boat.",
+          "exampleCn": "我们乘船在水乡四处走走。",
+          "id": "w110",
+          "meaning": "四处走走；参观",
+          "note": "go around a place。",
+          "phonetic": "/ɡəʊ əˈraʊnd/",
+          "pos": "phr.",
+          "word": "go around"
+        },
+        {
+          "example": "There are many houses by the river.",
+          "exampleCn": "河边有很多房子。",
+          "id": "w111",
+          "meaning": "在河边",
+          "note": "by the river = next to the river。",
+          "phonetic": "/baɪ ðə ˈrɪvə(r)/",
+          "pos": "phr.",
+          "word": "by the river"
+        },
+        {
+          "example": "Let's take a photo by the bridge.",
+          "exampleCn": "我们在桥边拍张照吧。",
+          "id": "w112",
+          "meaning": "拍照",
+          "note": "复数 take photos。",
+          "phonetic": "/teɪk ə ˈfəʊtəʊ/",
+          "pos": "phr.",
+          "word": "take a photo"
+        },
+        {
+          "example": "The houses are in different colours.",
+          "exampleCn": "房子是不同颜色的。",
+          "id": "w113",
+          "meaning": "不同颜色的",
+          "note": "colour 英式；美式 color。",
+          "phonetic": "/ɪn ˈdɪfrənt ˈkʌləz/",
+          "pos": "phr.",
+          "word": "in different colours"
+        },
+        {
+          "example": "My phone is out of battery.",
+          "exampleCn": "我的手机没电了。",
+          "id": "w114",
+          "meaning": "没电了",
+          "note": "out of + 名词 表示「没有了」。",
+          "phonetic": "/aʊt əv ˈbætri/",
+          "pos": "phr.",
+          "word": "out of battery"
+        },
+        {
+          "example": "Venice is a beautiful city.",
+          "exampleCn": "威尼斯是一座美丽的城市。",
+          "id": "w115",
+          "meaning": "城市",
+          "note": "复数 cities。",
+          "phonetic": "/ˈsɪti/",
+          "pos": "n.",
+          "word": "city"
+        }
+      ]
+    },
+    {
+      "desc": "秋天、农场与常见人物词汇。",
+      "id": "u11",
+      "name": "Unit 11 秋天与农场 Autumn & Farm",
+      "words": [
+        {
+          "example": "Leaves turn yellow in autumn.",
+          "exampleCn": "叶子在秋天变黃。",
+          "id": "w116",
+          "meaning": "秋天",
+          "note": "美式常用 fall。in autumn。",
+          "phonetic": "/ˈɔːtəm/",
+          "pos": "n.",
+          "word": "autumn"
+        },
+        {
+          "example": "My uncle has a farm in the countryside.",
+          "exampleCn": "我叔叔在乡下有一个农场。",
+          "id": "w117",
+          "meaning": "农场",
+          "note": "farmer 农民。on the farm。",
+          "phonetic": "/fɑːm/",
+          "pos": "n.",
+          "word": "farm"
+        },
+        {
+          "example": "The boy is picking apples.",
+          "exampleCn": "男孩正在摘苹果。",
+          "id": "w118",
+          "meaning": "男孩",
+          "note": "复数 boys。",
+          "phonetic": "/bɔɪ/",
+          "pos": "n.",
+          "word": "boy"
+        },
+        {
+          "example": "Apples are a kind of fruit.",
+          "exampleCn": "苹果是一种水果。",
+          "id": "w119",
+          "meaning": "水果",
+          "note": "通常不可数。a piece of fruit。",
+          "phonetic": "/fruːt/",
+          "pos": "n.",
+          "word": "fruit"
+        },
+        {
+          "example": "Birds fly south in autumn.",
+          "exampleCn": "鸟儿在秋天飞向南方。",
+          "id": "w120",
+          "meaning": "飞向南方",
+          "note": "south 南方。fly south for the winter。",
+          "phonetic": "/flaɪ saʊθ/",
+          "pos": "phr.",
+          "word": "fly south"
+        },
+        {
+          "example": "The girl helps her mother on the farm.",
+          "exampleCn": "女孩在农场帮妈妈。",
+          "id": "w121",
+          "meaning": "女孩",
+          "note": "复数 girls。",
+          "phonetic": "/ɡɜːl/",
+          "pos": "n.",
+          "word": "girl"
+        },
+        {
+          "example": "The golden apples look delicious.",
+          "exampleCn": "金黃色的苹果看起来很好吃。",
+          "id": "w122",
+          "meaning": "金色的；金黃色的",
+          "note": "gold 是名词「金子」；golden 是形容词。",
+          "phonetic": "/ˈɡəʊldən/",
+          "pos": "adj.",
+          "word": "golden"
+        },
+        {
+          "example": "I eat an apple every day.",
+          "exampleCn": "我每天吃一个苹果。",
+          "id": "w123",
+          "meaning": "苹果",
+          "note": "复数 apples。apple tree 苹果树。",
+          "phonetic": "/ˈæpl/",
+          "pos": "n.",
+          "word": "apple"
+        },
+        {
+          "example": "The farm workers pick fruit in autumn.",
+          "exampleCn": "农场工人在秋天摘水果。",
+          "id": "w124",
+          "meaning": "工人；工作者",
+          "note": "work + -er。factory worker 工厂工人。",
+          "phonetic": "/ˈwɜːkə(r)/",
+          "pos": "n.",
+          "word": "worker"
+        },
+        {
+          "example": "The boy is quick.",
+          "exampleCn": "这个男孩动作很快。",
+          "id": "w125",
+          "meaning": "快的；迅速的",
+          "note": "副词 quickly。be quick 快一点。",
+          "phonetic": "/kwɪk/",
+          "pos": "adj.",
+          "word": "quick"
+        }
+      ]
+    },
+    {
+      "desc": "教科书 Unit 7：早餐食物与营养相关词汇。",
+      "id": "u12",
+      "name": "Unit 12 早餐与营养 Breakfast",
+      "words": [
+        {
+          "example": "I have breakfast at seven.",
+          "exampleCn": "我七点吃早餐。",
+          "id": "w126",
+          "meaning": "早餐",
+          "note": "have breakfast，通常不加 the。",
+          "phonetic": "/ˈbrekfəst/",
+          "pos": "n.",
+          "word": "breakfast"
+        },
+        {
+          "example": "Please look at the menu.",
+          "exampleCn": "请看菜单。",
+          "id": "w127",
+          "meaning": "菜单",
+          "note": "复数 menus。",
+          "phonetic": "/ˈmenjuː/",
+          "pos": "n.",
+          "word": "menu"
+        },
+        {
+          "example": "I drink orange juice every morning.",
+          "exampleCn": "我每天早上喝橙汁。",
+          "id": "w128",
+          "meaning": "果汁",
+          "note": "通常不可数。a glass of juice。",
+          "phonetic": "/dʒuːs/",
+          "pos": "n.",
+          "word": "juice"
+        },
+        {
+          "example": "Children should drink milk.",
+          "exampleCn": "孩子们应该喝牛奶。",
+          "id": "w129",
+          "meaning": "（牛或羊等的）奶",
+          "note": "不可数。a glass of milk。",
+          "phonetic": "/mɪlk/",
+          "pos": "n.",
+          "word": "milk"
+        },
+        {
+          "example": "I prefer soya milk to milk.",
+          "exampleCn": "我更喜欢豆浆而不是牛奶。",
+          "id": "w130",
+          "meaning": "豆浆",
+          "note": "美式常写 soy milk。",
+          "phonetic": "/ˈsɔɪə mɪlk/",
+          "pos": "n.",
+          "word": "soya milk"
+        },
+        {
+          "example": "A banana is good for breakfast.",
+          "exampleCn": "香蕉适合当早餐。",
+          "id": "w131",
+          "meaning": "香蕉",
+          "note": "复数 bananas。",
+          "phonetic": "/bəˈnɑːnə/",
+          "pos": "n.",
+          "word": "banana"
+        },
+        {
+          "example": "There are seven days in a week.",
+          "exampleCn": "一星期有七天。",
+          "id": "w132",
+          "meaning": "周；星期",
+          "note": "this week / next week。",
+          "phonetic": "/wiːk/",
+          "pos": "n.",
+          "word": "week"
+        },
+        {
+          "example": "We eat breakfast together.",
+          "exampleCn": "我们一起吃早餐。",
+          "id": "w133",
+          "meaning": "吃",
+          "note": "过去式 ate，过去分词 eaten。",
+          "phonetic": "/iːt/",
+          "pos": "v.",
+          "word": "eat"
+        },
+        {
+          "example": "I will visit the museum tomorrow.",
+          "exampleCn": "我明天去参观博物馆。",
+          "id": "w134",
+          "meaning": "明天",
+          "note": "tomorrow morning / afternoon。",
+          "phonetic": "/təˈmɒrəʊ/",
+          "pos": "n.",
+          "word": "tomorrow"
+        },
+        {
+          "example": "Breakfast gives us energy.",
+          "exampleCn": "早餐给我们能量。",
+          "id": "w135",
+          "meaning": "能量；精力",
+          "note": "通常不可数。full of energy。",
+          "phonetic": "/ˈenədʒi/",
+          "pos": "n.",
+          "word": "energy"
+        },
+        {
+          "example": "Milk is rich in protein.",
+          "exampleCn": "牛奶富含蛋白质。",
+          "id": "w136",
+          "meaning": "蛋白质",
+          "note": "通常不可数。",
+          "phonetic": "/ˈprəʊtiːn/",
+          "pos": "n.",
+          "word": "protein"
+        },
+        {
+          "example": "Fruit has many vitamins.",
+          "exampleCn": "水果含有很多维生素。",
+          "id": "w137",
+          "meaning": "维生素",
+          "note": "复数 vitamins。vitamin C 维生素 C。",
+          "phonetic": "/ˈvɪtəmɪn/",
+          "pos": "n.",
+          "word": "vitamin"
+        },
+        {
+          "example": "The baby is crying.",
+          "exampleCn": "婴儿在哭。",
+          "id": "w138",
+          "meaning": "喊叫；呼喊；哭",
+          "note": "cry for help 呼救。过去式 cried。",
+          "phonetic": "/kraɪ/",
+          "pos": "v.",
+          "word": "cry"
+        }
+      ]
+    },
+    {
+      "desc": "III. Vocabulary：时间、钟表与地球相关词汇。",
+      "id": "u13",
+      "name": "Unit 13 时间与地球 Time & Earth",
+      "words": [
+        {
+          "example": "What time is it?",
+          "exampleCn": "现在几点了？",
+          "id": "w139",
+          "meaning": "时间",
+          "note": "What time is it? / What's the time?",
+          "phonetic": "/taɪm/",
+          "pos": "n.",
+          "word": "time"
+        },
+        {
+          "example": "The dinner is delicious.",
+          "exampleCn": "这顿饭很好吃。",
+          "id": "w140",
+          "meaning": "美味的",
+          "note": "形容食物。",
+          "phonetic": "/dɪˈlɪʃəs/",
+          "pos": "adj.",
+          "word": "delicious"
+        },
+        {
+          "example": "The train leaves at midnight.",
+          "exampleCn": "火車午夜出发。",
+          "id": "w141",
+          "meaning": "午夜",
+          "note": "at midnight 在午夜。",
+          "phonetic": "/ˈmɪdnaɪt/",
+          "pos": "n.",
+          "word": "midnight"
+        },
+        {
+          "example": "We can see the moon at night.",
+          "exampleCn": "我们晚上能看到月亮。",
+          "id": "w142",
+          "meaning": "月球；月亮",
+          "note": "the moon 月亮。",
+          "phonetic": "/muːn/",
+          "pos": "n.",
+          "word": "moon"
+        },
+        {
+          "example": "The hour hand is pointing to three.",
+          "exampleCn": "时针指向三。",
+          "id": "w143",
+          "meaning": "时针",
+          "note": "时针是短针。",
+          "phonetic": "/ˈaʊə hænd/",
+          "pos": "n.",
+          "word": "hour hand"
+        },
+        {
+          "example": "School starts at seven o'clock.",
+          "exampleCn": "学校七点开始。",
+          "id": "w144",
+          "meaning": "七点",
+          "note": "o'clock 整点。",
+          "phonetic": "/ˈsevn əˈklɒk/",
+          "pos": "phr.",
+          "word": "seven o'clock"
+        },
+        {
+          "example": "It's ten to four.",
+          "exampleCn": "现在是三点五十。",
+          "id": "w145",
+          "meaning": "三点五十",
+          "note": "to 表示「差几分到」。",
+          "phonetic": "/ten tə fɔː(r)/",
+          "pos": "phr.",
+          "word": "ten to four"
+        },
+        {
+          "example": "I need to make a phone call.",
+          "exampleCn": "我需要打个电话。",
+          "id": "w146",
+          "meaning": "打电话",
+          "note": "make a phone call to sb. 给某人打电话。",
+          "phonetic": "/meɪk ə fəʊn kɔːl/",
+          "pos": "phr.",
+          "word": "make a phone call"
+        },
+        {
+          "example": "Please wait for me.",
+          "exampleCn": "请等我。",
+          "id": "w147",
+          "meaning": "等待",
+          "note": "wait for sb./sth.",
+          "phonetic": "/weɪt fɔː(r)/",
+          "pos": "phr.",
+          "word": "wait for"
+        },
+        {
+          "example": "We live on the Earth.",
+          "exampleCn": "我们住在地球上。",
+          "id": "w148",
+          "meaning": "在地球上",
+          "note": "Earth 大写时指地球。",
+          "phonetic": "/ɒn ði ɜːθ/",
+          "pos": "phr.",
+          "word": "on the Earth"
+        },
+        {
+          "example": "There is a time difference between China and the UK.",
+          "exampleCn": "中国和英国之间有时差。",
+          "id": "w149",
+          "meaning": "时差",
+          "note": "time difference 时差。",
+          "phonetic": "/taɪm ˈdɪfrəns/",
+          "pos": "n.",
+          "word": "time difference"
+        },
+        {
+          "example": "What's the difference between them?",
+          "exampleCn": "它们之间有什么不同？",
+          "id": "w150",
+          "meaning": "差别；差异",
+          "note": "the difference between A and B。",
+          "phonetic": "/ˈdɪfrəns/",
+          "pos": "n.",
+          "word": "difference"
+        },
+        {
+          "example": "What a wonderful day!",
+          "exampleCn": "多么美好的一天！",
+          "id": "w151",
+          "meaning": "精彩的；极好的",
+          "note": "wonderful = very good。",
+          "phonetic": "/ˈwʌndəfl/",
+          "pos": "adj.",
+          "word": "wonderful"
+        },
+        {
+          "example": "We have lunch at noon.",
+          "exampleCn": "我们中午吃午饭。",
+          "id": "w152",
+          "meaning": "中午",
+          "note": "at noon 在中午。",
+          "phonetic": "/nuːn/",
+          "pos": "n.",
+          "word": "noon"
+        },
+        {
+          "example": "The earth goes around the sun.",
+          "exampleCn": "地球绕著太阳转。",
+          "id": "w153",
+          "meaning": "地球",
+          "note": "the earth / the Earth 地球。",
+          "phonetic": "/ɜːθ/",
+          "pos": "n.",
+          "word": "earth"
+        },
+        {
+          "example": "The minute hand is longer than the hour hand.",
+          "exampleCn": "分针比时针长。",
+          "id": "w154",
+          "meaning": "分针",
+          "note": "分针是长针。",
+          "phonetic": "/ˈmɪnɪt hænd/",
+          "pos": "n.",
+          "word": "minute hand"
+        },
+        {
+          "example": "It's half past eleven.",
+          "exampleCn": "现在是十一点半。",
+          "id": "w155",
+          "meaning": "十一点半",
+          "note": "half past = 30 minutes past。",
+          "phonetic": "/hɑːf pɑːst ɪˈlevn/",
+          "pos": "phr.",
+          "word": "half past eleven"
+        },
+        {
+          "example": "We have a family dinner on Sunday.",
+          "exampleCn": "我们星期天吃家庭晚餐。",
+          "id": "w156",
+          "meaning": "吃一顿家庭晚餐",
+          "note": "family dinner 家庭聚餐。",
+          "phonetic": "/hæv ə ˈfæməli ˈdɪnə(r)/",
+          "pos": "phr.",
+          "word": "have a family dinner"
+        },
+        {
+          "example": "Keep this in your mind.",
+          "exampleCn": "把这个记在脑海里。",
+          "id": "w157",
+          "meaning": "在你脑海中",
+          "note": "in one's mind 在某人脑海中。",
+          "phonetic": "/ɪn jɔː(r) maɪnd/",
+          "pos": "phr.",
+          "word": "in your mind"
+        },
+        {
+          "example": "She studies all the time.",
+          "exampleCn": "她一直在学习。",
+          "id": "w158",
+          "meaning": "一直；始終",
+          "note": "all the time = always。",
+          "phonetic": "/ɔːl ðə taɪm/",
+          "pos": "phr.",
+          "word": "all the time"
+        },
+        {
+          "example": "Astronauts walked on the moon.",
+          "exampleCn": "太空人在月球上行走过。",
+          "id": "w159",
+          "meaning": "在月球上",
+          "note": "on the moon 在月球上。",
+          "phonetic": "/ɒn ðə muːn/",
+          "pos": "phr.",
+          "word": "on the moon"
+        }
+      ]
+    }
+  ]
+};
+let child=0,cur=null;
+const store=JSON.parse(localStorage.getItem('vocab_classroom_records')||'{}');
+function save(){localStorage.setItem('vocab_classroom_records',JSON.stringify(store))}
+function rec(id){store[child]=store[child]||{};return store[child][id]=store[child][id]||{study:0,attempts:0,correct:0,mastered:false}}
+function setChild(i){child=i;document.getElementById('c0').className=i==0?'on':'';document.getElementById('c1').className=i==1?'on':'';showUnits()}
+function speak(t){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.speak(u)}
+function showUnits(){cur=null;document.getElementById('main').innerHTML='<div class="grid">'+DATA.units.map((u,i)=>{
+ const done=u.words.filter(w=>(store[child]||{})[w.id]?.mastered).length;
+ return `<div class="card" onclick="showUnit(${i})"><b>${u.name}</b><p>${u.desc||''}</p><p>${u.words.length} 词 · 已掌握 ${done}</p></div>`}).join('')+'</div>'}
+function showUnit(i){cur=DATA.units[i];document.getElementById('main').innerHTML='<div id="view"><h2>'+cur.name+'</h2><p>'+(cur.desc||'')+'</p>'+
+ cur.words.map(w=>`<div class="word"><span class="w">${w.word}</span> <span class="ph">${w.phonetic||''} ${w.pos||''}</span>
+ <button onclick="speak('${w.word}')">🔊</button><div>${w.meaning}</div><div>${w.example||''} ${w.exampleCn||''}</div>
+ <small>${w.note||''}</small><br><button onclick="mark('${w.id}')">${(store[child]||{})[w.id]?.mastered?'✅ 已掌握':'标记掌握'}</button></div>`).join('')+'</div>'}
+function mark(id){const r=rec(id);r.mastered=!r.mastered;r.study++;save();showUnit(DATA.units.indexOf(cur))}
+let pool=[],qi=0;
+function quiz(){const all=DATA.units.flatMap(u=>u.words);pool=all.sort(()=>Math.random()-.5).slice(0,20);qi=0;nextQ()}
+function nextQ(){if(qi>=pool.length){document.getElementById('main').innerHTML='<div id="view"><h2>练习完成 🎉</h2></div>';return}
+ const w=pool[qi];document.getElementById('main').innerHTML=`<div id="view"><h2>第 ${qi+1}/20 题</h2><p style="font-size:22px">${w.meaning} <span class="ph">${w.phonetic||''}</span></p>
+ <input id="ans" placeholder="输入英文单词" onkeydown="if(event.key=='Enter')check()"><button onclick="check()">提交</button><div id="fb"></div></div>`;
+ document.getElementById('ans').focus()}
+function check(){const w=pool[qi],v=document.getElementById('ans').value.trim().toLowerCase(),r=rec(w.id);r.attempts++;
+ if(v===w.word.toLowerCase()){r.correct++;if(r.correct>=3)r.mastered=true;document.getElementById('fb').innerHTML='<p class="ok">✅ 正确！'+w.example+'</p>'}
+ else document.getElementById('fb').innerHTML='<p class="bad">❌ 正确答案：'+w.word+'</p>';
+ save();qi++;setTimeout(nextQ,1400)}
+showUnits();
+</script></body></html>
