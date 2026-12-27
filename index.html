@@ -168,15 +168,15 @@ function gameParams(){return catchUp(child().id)?{seconds:40,hearts:6,catch:true
 function renderGame(){const v=document.getElementById("view");
  if(!game){const p=gameParams();
   v.innerHTML=`<div class="card center"><h2>⚔️ 勇者打怪兽</h2>
-   <p>每关 ${p.seconds} 秒内拼对单词，勇者攻击怪兽过关；拼错或超时被攻击扣 1 滴血，共 ${p.hearts} 滴血。每 5 关一个 BOSS，优先抽错题本的词。</p>
-   ${p.catch?`<span class="badge warn">追赶模式：每关多 5 秒、多 1 滴血，追平后恢复</span>`:""}
+   <p>每关 ${p.seconds} 秒内拼对单词，勇者攻击怪兽过关；拼错或超时被攻击扣 1 滴血，共 ${p.hearts} 滴血。每 5 关一个 BOSS，${p.catch?"题目错题与已会单词 1:1 混合":"优先抽错题本的词"}。</p>
+   ${p.catch?`<span class="badge warn">追赶模式：每关多 5 秒、多 1 滴血，题目错题与已会单词 1:1 混合，追平后恢复</span>`:""}
    <p>🏆 擂台：${state.children.map(c=>esc(c.name)+" 最高 "+best(c.id)+" 关").join("　VS　")}</p>
    <button onclick="startGame()">开始闯关</button>
    <button class="ghost" onclick="toggleSound()">${state.soundOn?"🔊 音效开":"🔇 音效关"}</button></div>`;return;}
  const w=game.current.word,left=Math.max(0,game.deadline-Date.now())/1000;
  v.innerHTML=`<div class="card">
   <div class="center"><b>第 ${game.level} 关${game.level%5===0?" · BOSS！":""}</b>　<span class="hearts">${"❤️".repeat(game.hearts)}${"💔".repeat(game.maxHearts-game.hearts)}</span>
-  ${game.catch?`<span class="badge warn">追赶模式</span>`:""}
+  ${game.catch?`<span class="badge warn">追赶模式 · 题目错题与已会单词 1:1 混合</span>`:""}
   <button class="ghost" onclick="toggleSound()">${state.soundOn?"🔊":"🔇"}</button></div>
   <div id="stage"><div id="hero">🦸</div><div id="monster">${game.level%5===0?"🐲":MONSTERS[(game.level-1)%MONSTERS.length]}</div><div id="fx"></div></div>
   <p class="center">剩余 <b id="timerNum">${Math.ceil(left)}</b> 秒</p>
@@ -193,6 +193,19 @@ function renderGame(){const v=document.getElementById("view");
 function toggleSound(){state.soundOn=!state.soundOn;save();render();}
 function pickQueue(){const ms=mistakes(child().id).map(r=>findWord(r.wordId)).filter(Boolean);
  const rest=allWords().filter(x=>!ms.some(m=>m.word.id===x.word.id));
+ if(catchUp(child().id)){
+  /* 追赶模式：错题与已会单词 1:1 混合，每两题一组（一错一会、组内随机）；
+     哪边不够用其他词补（学过未写对的优先），同一局不重复，整队出完重新混合 */
+  const known=rest.filter(x=>{const r=rec(child().id,x.word.id,false);return r&&(r.mastered||r.spellCorrect>0);});
+  const other=rest.filter(x=>!known.includes(x));
+  const studied=other.filter(x=>{const r=rec(child().id,x.word.id,false);return r&&(r.studyCount>0||r.spellAttempts>0);});
+  const fresh=other.filter(x=>!studied.includes(x));
+  const A=shuffle(ms),B=shuffle(known),F=shuffle(studied).concat(shuffle(fresh)),out=[];
+  while(A.length||B.length){const a=A.length?A.pop():(F.length?F.pop():null);
+   const b=B.length?B.pop():(F.length?F.pop():null);
+   if(a&&b)out.push(...shuffle([a,b]));else if(a||b)out.push(a||b);}
+  while(F.length)out.push(F.pop());
+  return out;}
  const unmastered=rest.filter(x=>{const r=rec(child().id,x.word.id,false);return !r||!r.mastered;});
  const mastered=rest.filter(x=>!unmastered.includes(x));
  return shuffle(ms).concat(shuffle(unmastered),shuffle(mastered));}
